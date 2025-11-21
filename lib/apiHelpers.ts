@@ -5,7 +5,6 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getServiceSupabase } from './supabaseClient';
 
 /**
  * Standard API error response
@@ -67,9 +66,9 @@ export async function requireAuth(_request: NextRequest) {
   const { cookies } = await import('next/headers');
   
   const cookieStore = await cookies();
-  const allCookies = cookieStore.getAll();
+//   const allCookies = cookieStore.getAll();
   
-  console.log('Auth cookies:', allCookies.map(c => c.name));
+//   console.log('Auth cookies:', allCookies.map(c => c.name));
   
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -104,7 +103,7 @@ export async function requireAuth(_request: NextRequest) {
     error,
   } = await supabase.auth.getUser();
 
-  console.log('Auth result - User:', user?.id, 'Error:', error?.message);
+//   console.log('Auth result - User:', user?.id, 'Error:', error?.message);
 
   if (error || !user) {
     throw new Error('Authentication required');

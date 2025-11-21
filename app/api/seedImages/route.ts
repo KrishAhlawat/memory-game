@@ -20,7 +20,7 @@ import {
   handleCors,
 } from '@/lib/apiHelpers';
 import { checkRateLimit, getClientIp } from '@/lib/validation';
-import type { SeedImagesResponse, ImageRecord } from '@/lib/types';
+import type { ImageRecord } from '@/lib/types';
 
 const STORAGE_BUCKET = 'game-images';
 
@@ -80,7 +80,7 @@ export async function OPTIONS(request: NextRequest) {
 /**
  * Seed images handler
  */
-export async function POST(request: NextRequest): Promise<NextResponse<SeedImagesResponse>> {
+export async function POST(request: NextRequest): Promise<NextResponse> {
   return withErrorHandling(async (req: NextRequest) => {
     // Rate limiting (prevent abuse)
     const clientIp = getClientIp(req.headers);
@@ -148,10 +148,8 @@ export async function POST(request: NextRequest): Promise<NextResponse<SeedImage
       height: 512,
     }));
 
-    const { data: insertedSeeds, error: insertError } = await supabase
-      .from('images')
-      .insert(seedRecords)
-      .select('*');
+    const insertQuery = supabase.from('images').insert(seedRecords);
+    const { data: insertedSeeds, error: insertError } = await insertQuery.select('*');
 
     if (insertError) {
       console.error('Error inserting seed images:', insertError);

@@ -54,7 +54,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       .from('games')
       .select('*')
       .eq('id', gameId)
-      .single();
+      .single<GameRecord>();
 
     if (error || !game) {
       return errorResponse('Game not found', 404, error?.message);

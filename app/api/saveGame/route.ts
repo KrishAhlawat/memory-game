@@ -19,7 +19,7 @@ import {
 } from '@/lib/apiHelpers';
 import { saveGameRequestSchema } from '@/lib/validation';
 import { checkRateLimit, getClientIp } from '@/lib/validation';
-import type { SaveGameRequest, SaveGameResponse } from '@/lib/types';
+import type { SaveGameRequest } from '@/lib/types';
 
 /**
  * Handle CORS preflight
@@ -31,7 +31,7 @@ export async function OPTIONS(request: NextRequest) {
 /**
  * Save game handler
  */
-export async function POST(request: NextRequest): Promise<NextResponse<SaveGameResponse>> {
+export async function POST(request: NextRequest): Promise<NextResponse> {
   return withErrorHandling(async (req: NextRequest) => {
     // Rate limiting
     const clientIp = getClientIp(req.headers);
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<SaveGameR
         .from('games')
         .select('owner')
         .eq('id', gameId)
-        .single();
+        .single<{ owner: string | null }>();
 
       if (fetchError || !existingGame) {
         return errorResponse('Game not found', 404);
@@ -74,17 +74,18 @@ export async function POST(request: NextRequest): Promise<NextResponse<SaveGameR
       }
 
       // Update game
-      const { error: updateError } = await supabase
-        .from('games')
-        .update({
-          board,
-          moves,
-          elapsed_seconds,
-          is_completed: is_completed || false,
-          completed_at: is_completed ? new Date().toISOString() : null,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', gameId);
+      const updateData = {
+        board,
+        moves,
+        elapsed_seconds,
+        is_completed: is_completed || false,
+        completed_at: is_completed ? new Date().toISOString() : null,
+        updated_at: new Date().toISOString(),
+      };
+      
+      const updateResult = await supabase.from('games').update(updateData).eq('id', gameId);
+      
+      const { error: updateError } = updateResult;
 
       if (updateError) {
         console.error('Error updating game:', updateError);
@@ -101,20 +102,20 @@ export async function POST(request: NextRequest): Promise<NextResponse<SaveGameR
     }
 
     // Create new game
-    const { data: newGame, error: insertError } = await supabase
-      .from('games')
-      .insert({
-        owner: user.id,
-        name: name || `Game ${new Date().toLocaleDateString()}`,
-        board,
-        moves,
-        elapsed_seconds,
-        size,
-        is_completed: is_completed || false,
-        completed_at: is_completed ? new Date().toISOString() : null,
-      })
+    const insertQuery = supabase.from('games').insert({
+      owner: user.id,
+      name: name || `Game ${new Date().toLocaleDateString()}`,
+      board,
+      moves,
+      elapsed_seconds,
+      size,
+      is_completed: is_completed || false,
+      completed_at: is_completed ? new Date().toISOString() : null,
+    });
+    
+    const { data: newGame, error: insertError } = await insertQuery
       .select('id')
-      .single();
+      .single<{ id: string }>();
 
     if (insertError || !newGame) {
       console.error('Error creating game:', insertError);

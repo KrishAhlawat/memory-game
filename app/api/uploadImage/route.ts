@@ -104,7 +104,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<UploadIma
         is_seed: false,
       })
       .select('id')
-      .single();
+      .single<{ id: string }>();
 
     if (dbError || !imageRecord) {
       console.error('Database insert error:', dbError);

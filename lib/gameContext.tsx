@@ -16,7 +16,7 @@ import {
   resetBoard,
 } from '@/lib/gameUtils';
 import { getElapsedSeconds, createTimer } from '@/lib/timeUtils';
-import type { GameState, GameBoard, GridSize } from '@/lib/types';
+import type { GameState, GridSize } from '@/lib/types';
 
 interface GameContextValue {
   gameState: GameState;
@@ -48,12 +48,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   // Timer effect
   useEffect(() => {
-    if (!gameState.startTime || gameState.isComplete) {
+    const startTime = gameState.startTime;
+    if (!startTime || gameState.isComplete) {
       return;
     }
 
     const cleanup = createTimer(() => {
-      const elapsed = getElapsedSeconds(gameState.startTime!);
+      const elapsed = getElapsedSeconds(startTime);
       setGameState((prev) => ({ ...prev, elapsedSeconds: elapsed }));
     });
 
@@ -117,7 +118,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       }
 
       // Process the flip
-      const { newBoard, isMatch, shouldUnflip, matchedTiles } = processTileFlip(
+      const { newBoard, isMatch, shouldUnflip } = processTileFlip(
         prev.board,
         tileId,
         prev.revealedTiles

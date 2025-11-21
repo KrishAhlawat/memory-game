@@ -36,7 +36,7 @@ const DEFAULT_IMAGES = [
 ];
 
 export default function GamePage() {
-  const { gameState, handleTileClick, startNewGame, resetGame, updateGridSize } = useGame();
+  const { gameState, handleTileClick, startNewGame, updateGridSize } = useGame();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [hasSavedGame, setHasSavedGame] = useState(false);
   const [availableImages, setAvailableImages] = useState<string[]>(DEFAULT_IMAGES);

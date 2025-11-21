@@ -64,10 +64,6 @@ const SEED_IMAGES = [
  */
 async function createPNGImage(color: string): Promise<Buffer> {
   // Parse hex color to RGB
-  const hex = color.replace('#', '');
-  const r = parseInt(hex.substring(0, 2), 16);
-  const g = parseInt(hex.substring(2, 4), 16);
-  const b = parseInt(hex.substring(4, 6), 16);
 
   // Create SVG that will be converted to PNG
   const svg = `
@@ -87,7 +83,7 @@ async function createPNGImage(color: string): Promise<Buffer> {
  * Check if storage bucket exists, create if not
  */
 async function ensureBucketExists() {
-  console.log('🔍 Checking storage bucket...');
+//   console.log('🔍 Checking storage bucket...');
 
   const { data: buckets, error: listError } = await supabase.storage.listBuckets();
 
@@ -99,7 +95,7 @@ async function ensureBucketExists() {
   const bucketExists = buckets?.some((b) => b.name === STORAGE_BUCKET);
 
   if (!bucketExists) {
-    console.log('📦 Creating storage bucket...');
+    // console.log('📦 Creating storage bucket...');
     const { error: createError } = await supabase.storage.createBucket(STORAGE_BUCKET, {
       public: true,
       fileSizeLimit: 5242880, // 5MB
@@ -111,9 +107,9 @@ async function ensureBucketExists() {
       throw createError;
     }
 
-    console.log('✅ Storage bucket created');
+    // console.log('✅ Storage bucket created');
   } else {
-    console.log('✅ Storage bucket already exists');
+    // console.log('✅ Storage bucket already exists');
   }
 }
 
@@ -121,12 +117,12 @@ async function ensureBucketExists() {
  * Upload seed images
  */
 async function uploadSeedImages() {
-  console.log('\n📸 Uploading seed images...');
+//   console.log('\n📸 Uploading seed images...');
 
   const uploadedImages = [];
 
   for (const config of SEED_IMAGES) {
-    console.log(`   Uploading ${config.name}...`);
+    // console.log(`   Uploading ${config.name}...`);
 
     // Create PNG image
     const imageBuffer = await createPNGImage(config.color);
@@ -146,7 +142,7 @@ async function uploadSeedImages() {
       continue;
     }
 
-    console.log(`   ✅ Uploaded ${config.name}`);
+    // console.log(`   ✅ Uploaded ${config.name}`);
 
     // Get public URL
     const {
@@ -170,7 +166,7 @@ async function uploadSeedImages() {
  * Create database records for seed images
  */
 async function createDatabaseRecords(images: Array<{ storage_path: string; file_name: string; width: number; height: number; mime_type: string }>) {
-  console.log('\n💾 Creating database records...');
+//   console.log('\n💾 Creating database records...');
 
   // Check if seed images already exist
   const { data: existing, error: checkError } = await supabase
@@ -185,7 +181,7 @@ async function createDatabaseRecords(images: Array<{ storage_path: string; file_
   }
 
   if (existing && existing.length > 0) {
-    console.log('⚠️  Seed images already exist in database. Skipping...');
+    // console.log('⚠️  Seed images already exist in database. Skipping...');
     return;
   }
 
@@ -207,22 +203,22 @@ async function createDatabaseRecords(images: Array<{ storage_path: string; file_
     throw error;
   }
 
-  console.log(`✅ Created ${data?.length || 0} database records`);
+//   console.log(`✅ Created ${data?.length || 0} database records`);
 }
 
 /**
  * Main seed function
  */
 async function main() {
-  console.log('🌱 Starting seed script...\n');
+//   console.log('🌱 Starting seed script...\n');
 
   try {
     await ensureBucketExists();
     const uploadedImages = await uploadSeedImages();
     await createDatabaseRecords(uploadedImages);
 
-    console.log('\n✅ Seed script completed successfully!');
-    console.log(`   Uploaded ${uploadedImages.length} images`);
+    // console.log('\n✅ Seed script completed successfully!');
+    // console.log(`   Uploaded ${uploadedImages.length} images`);
   } catch (error) {
     console.error('\n❌ Seed script failed:', error);
     process.exit(1);

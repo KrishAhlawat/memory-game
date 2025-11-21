@@ -5,7 +5,7 @@
  * All functions are deterministic and testable.
  */
 
-import type { Tile, GameBoard, GridSize, CreateBoardConfig, FlipResult } from './types';
+import type { Tile, GameBoard, GridSize, CreateBoardConfig } from './types';
 
 /**
  * Parse grid size string into rows and columns

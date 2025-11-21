@@ -35,7 +35,7 @@ export default function UploadImages({ onUploadComplete, maxImages = 18 }: Uploa
     const { supabase } = await import('@/lib/supabaseClient');
     const { data: { session } } = await supabase.auth.getSession();
     
-    console.log('Upload - Session exists:', !!session);
+    // console.log('Upload - Session exists:', !!session);
     
     if (!session) {
       setError('Please sign in to upload images');
